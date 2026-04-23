@@ -13,7 +13,7 @@ BEL = '\a'
 # Shared compiled regex patterns for ANSI escape sequences
 # The CSI parameter pattern supports standard digit;digit params and
 # colon-separated sub-parameters used in extended color sequences
-ANSI_CSI_RE = re.compile('\001?\033\\[((?:\\d+;)*\\d*)([a-zA-Z])\002?')  # Control Sequence Introducer
+ANSI_CSI_RE = re.compile('\001?\033\\[([\\d;]*)([a-zA-Z])\002?')  # Control Sequence Introducer
 ANSI_OSC_RE = re.compile('\001?\033\\]([^\a]*)(\a)\002?')                # Operating System Command
 
 
