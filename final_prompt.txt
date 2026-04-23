@@ -1,0 +1,48 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: tartley/colorama
+- Local repo: /tmp/bugbash_gen-case__colorama__structured-ansi-parsing__data-handling__8637772b_gpt-5.4_1tn6_fcx/repo  (read & edit files here)
+- Docker container: bugbash-62bebf16  (test here, repo mounted at /repo)
+
+## Problem Statement
+After upgrading colorama to the latest dev version, some of our colored terminal output is broken. We have a tool that generates progress bars and status displays using ANSI escape codes, and since the upgrade, certain escape sequences are showing up as raw garbage characters in the terminal instead of being handled properly.
+
+This seems to happen specifically when the escape codes use a shorthand format — like when you rely on default parameter values instead of spelling them all out explicitly. The sequences that explicitly include all their numeric values still work fine, but the ones that leave some values implied (which is totally valid per the ANSI spec) just get dumped to the screen as-is.
+
+For example, our tool generates sequences where some parameter positions are intentionally left empty to use terminal defaults, and those were all working correctly in 0.4.6. After updating, those same sequences pass straight through without being processed. The ones where every parameter is fully specified still work.
+
+I first noticed it on our CI server where logs were suddenly full of escape character junk. I thought maybe it was a Python version issue (we recently went from 3.8 to 3.11) but rolling back Python didn't help. Only rolling back colorama fixed it.
+
+We're on Ubuntu 22.04, running in a Docker container. Our output goes to a pipe (not a real TTY) so we rely on colorama stripping the escape codes. It's like colorama no longer recognizes certain valid escape sequences.
+
+This is blocking our deployment pipeline because the garbled output is causing our log parser to choke. Would appreciate if someone could look into this.
+
+## Setup (if needed)
+```bash
+docker exec bugbash-62bebf16 bash -c "cd /repo && pip install -e ."
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_gen-case__colorama__structured-ansi-parsing__data-handling__8637772b_gpt-5.4_1tn6_fcx/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-62bebf16 bash -c "cd /repo && python3 -m pytest colorama/tests/ansitowin32_test.py::AnsiToWin32Test::testWriteAndConvertCallsWin32WithParamsAndCommand -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__colorama__structured-ansi-parsing__data-handling__8637772b_gpt-5.4_1tn6_fcx/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__colorama__structured-ansi-parsing__data-handling__8637772b_gpt-5.4_1tn6_fcx/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-62bebf16 bash -c "cd /repo && python3 -m pytest colorama/tests/ansitowin32_test.py::AnsiToWin32Test::testWriteAndConvertCallsWin32WithParamsAndCommand -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__colorama__structured-ansi-parsing__data-handling__8637772b_gpt-5.4_1tn6_fcx/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
